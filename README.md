@@ -17,7 +17,7 @@ extractors still need implementation; the example does not provide a working str
 - Android SDK platform **37.0** and Build Tools **36.1.0**, as declared in
   [gradle.properties](gradle.properties).
 - A `wizestream-plugin-api.jar` exported from a compatible WizeStream checkout.
-- A WizeStream build that includes native plugin support, on Android **7/API 24 or newer**,
+- WizeStream **1.52.0 or newer**, on Android **7/API 24 or newer**,
   for installation and testing.
 
 This standalone repository does **not** include a Gradle wrapper. The commands below use the
