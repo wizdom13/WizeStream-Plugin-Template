@@ -1,0 +1,48 @@
+name: Template SDK tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-sdk-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: plugin
+      - uses: actions/checkout@v6
+        with:
+          repository: wizdom13/WizeStream
+          ref: d278ba5dc0807d4793a75e2c095964c139d4e9ac
+          path: host
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 21.0.12+8.0.LTS
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install host compiler profile
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.1.0"
+      - name: Export host SDK
+        working-directory: host
+        run: >-
+          ./gradlew :app:pluginSdkJar --stacktrace -DskipFormatKtlint --max-workers=2
+          '-Dorg.gradle.jvmargs=-Xmx4096M --add-opens jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED'
+      - name: Run offline template tests
+        working-directory: host
+        run: >-
+          ./gradlew -p ../plugin
+          "-PpluginSdkJar=$GITHUB_WORKSPACE/host/app/build/outputs/plugin-sdk/wizestream-plugin-api.jar"
+          test --stacktrace --max-workers=2
